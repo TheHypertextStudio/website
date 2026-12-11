@@ -1,6 +1,6 @@
 # Configuration
 
-Use `.nvmrc` for Node 24.20.0, `package.json` for pnpm 11.9.0 and Wrangler 4.127.1, and `pnpm-lock.yaml` for dependencies. The existing shared worktree bootstrap prepares local dependencies; package scripts invoke the actual framework and provider tools.
+The shared Studio standard pins Node and pnpm, and `./run setup` installs them. `package.json` pins Wrangler 4.127.1, and `pnpm-lock.yaml` pins dependencies. The existing shared worktree bootstrap prepares local dependencies; package scripts invoke the actual framework and provider tools.
 
 The shared frontend configuration package is the private GitHub Package `@thehypertextstudio/web-config`, pinned to `0.0.3` in `package.json` and resolved through `pnpm-lock.yaml`. Refresh it through the ordinary package workflow with approved registry access. Keep registry dependencies reproducible across local setup and CI; do not commit local package overrides or use a local tarball checksum as registry integrity.
 

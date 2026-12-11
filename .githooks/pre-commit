@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-# Format staged blobs, then check affected source paths without rewriting them.
-set -euo pipefail
-repo_root="$(git rev-parse --show-toplevel)"
-cd "$repo_root"
-python3 "$repo_root/.hypertext/formatting/commit.py"
-node "$repo_root/scripts/check-staged-lint.mjs"

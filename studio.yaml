@@ -1,0 +1,19 @@
+schema: 1
+product: website
+repository: TheHypertextStudio/website
+owner_repository: TheHypertextStudio/website
+components:
+  - id: site
+    kind: static-site
+    path: .
+    distribution: workers
+    health_url: https://hypertext.studio/
+    build:
+      output: dist
+    deploy:
+      config: wrangler.jsonc
+      environments:
+        staging: staging
+        production: production
+release:
+  required_checks: [site]

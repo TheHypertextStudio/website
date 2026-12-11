@@ -12,19 +12,19 @@ pnpm dev
 
 Package authentication setup runs once per machine after GitHub CLI login with package-read access. Fresh worktrees reuse it without token exports.
 
-Node is pinned in `.nvmrc`; pnpm and the shared frontend packages are pinned in `package.json` and `pnpm-lock.yaml`. See [configuration](docs/configuration.md) for registry authentication and optional values.
+The shared Studio standard in `TheHypertextStudio/release-engineering` pins Node, pnpm and the lint and format rules, and `./run setup` installs them. The shared frontend packages are pinned in `package.json` and `pnpm-lock.yaml`. See [configuration](docs/configuration.md) for registry authentication and optional values.
 
 ## Common commands
 
-| Command                        | Purpose                                               |
-| ------------------------------ | ----------------------------------------------------- |
-| `./bootstrap worktree prepare` | Prepare a fresh checkout                              |
-| `pnpm dev`                     | Start Astro through Portless                          |
-| `pnpm check`                   | Run formatting, lint, types and existing tests        |
-| `pnpm build`                   | Generate public metadata and build Astro into `dist/` |
-| `pnpm preview:worker`          | Serve the built site locally through Wrangler         |
-| `make dev-all`                 | Start the site and five supporting Workers locally    |
-| `make test-e2e-all`            | Run the existing cross-browser checks                 |
+| Command               | Purpose                                                  |
+| --------------------- | -------------------------------------------------------- |
+| `./run setup`         | Install the Studio toolchain and dependencies            |
+| `pnpm dev`            | Start Astro through Portless                             |
+| `./run check`         | Run the shared lint, format, type, test and build checks |
+| `pnpm build`          | Generate public metadata and build Astro into `dist/`    |
+| `pnpm preview:worker` | Serve the built site locally through Wrangler            |
+| `make dev-all`        | Start the site and five supporting Workers locally       |
+| `make test-e2e-all`   | Run the existing cross-browser checks                    |
 
 Read [local development](docs/DEVELOPMENT.md) for the site and support-service workflows.
 
@@ -36,7 +36,7 @@ The existing Webmention D1 database remains bound only to the production Webment
 
 ## Release status
 
-Production runs on Workers Static Assets through the managed `hypertext.studio` Custom Domain. Validation CI builds and checks the site; deployments use native Wrangler commands. Pages is not a publication or recovery dependency. See [deployment and rollback](docs/deployment.md).
+Production runs on Workers Static Assets through the managed `hypertext.studio` Custom Domain. The shared Studio pipeline checks every pull request and push to `main`, and `studio.yaml` declares the site's Workers deployment. Pages is not a publication or recovery dependency. See [deployment and rollback](docs/deployment.md).
 
 ## Documentation
 

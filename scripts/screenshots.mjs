@@ -23,6 +23,8 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import console from 'node:console';
+import process from 'node:process';
 import { setTimeout as wait } from 'node:timers/promises';
 
 // ---------------------------------------------------------------------------
@@ -64,7 +66,8 @@ const log = (msg) => !QUIET && console.error(msg);
 async function ensureServer() {
   // Try BASE; if it answers, reuse it. Otherwise spawn `pnpm run dev:astro`.
   try {
-    const ok = await fetch(BASE)
+    const ok = await globalThis
+      .fetch(BASE)
       .then((r) => r.ok)
       .catch(() => false);
     if (ok) {
@@ -85,7 +88,8 @@ async function ensureServer() {
   const start = Date.now();
   while (Date.now() - start < 20_000) {
     if (
-      await fetch(BASE)
+      await globalThis
+        .fetch(BASE)
         .then((r) => r.ok)
         .catch(() => false)
     ) {
@@ -220,10 +224,10 @@ async function captureComponents(browser) {
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   await captureLocator(page.locator('.home-hero'), 'components/hero.png');
 
-  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.evaluate(() => globalThis.scrollTo(0, 600));
   await wait(200);
   await captureLocator(page.locator('header.site-header'), 'components/header-scrolled.png');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => globalThis.scrollTo(0, 0));
   await wait(200);
 
   for (const slug of PRODUCTS) {

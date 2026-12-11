@@ -2,7 +2,7 @@
 
 ## Current status
 
-The company frontend runs on Workers Static Assets at `hypertext.studio`, served by `hypertext-studio-site` through a managed Custom Domain. Validation CI does not deploy; the separate staging workflow deploys its verified output after successful main-branch CI. Production publication uses the approved native CLI operation. Pages is not a publication or recovery dependency.
+The company frontend runs on Workers Static Assets at `hypertext.studio`, served by `hypertext-studio-site` through a managed Custom Domain. The shared Studio pipeline in `TheHypertextStudio/release-engineering` owns deployment. `studio.yaml` declares the site as a `static-site` component with `distribution: workers`, `wrangler.jsonc` as its Wrangler config, and the `staging` and `production` Wrangler environments. A push to `main` builds a candidate and delivers it to staging, and a promotion of a reviewed candidate publishes it to production. Pages is not a publication or recovery dependency.
 
 The earlier custom candidate, promotion and `staging-recovery` workflows have been removed. Use the pinned Wrangler CLI and Cloudflare's native version/deployment history.
 
@@ -26,14 +26,14 @@ Astro produces `dist/`. `wrangler.jsonc` serves that output directly. CI retains
 
 ## Staging
 
-The `Deploy staging` workflow uses the existing `staging` environment credential, scoped to `hypertext-studio-site-staging`. It downloads `dist/` from the successful main-branch CI run and invokes native Wrangler. Pull requests and failed CI runs do not deploy. A native GitHub main-ref read immediately before Wrangler rejects obsolete queued or retried revisions. Deployments are serialized. There is no production option.
+The shared pipeline deploys each candidate built from `main` to `hypertext-studio-site-staging`. Pull requests and failed checks do not deploy. The pipeline does not yet deploy an assets-only Worker such as this one, so staging and production stay on the manual commands below until it does.
 
 `staging.hypertext.studio` uses Cloudflare Access with the existing Google Workspace identity provider and the reusable `Hypertext Studio website previews` policy, allowing authenticated `@hypertext.studio` staff. Workers.dev and version preview URLs remain disabled. Staging routes are intentionally omitted from Wrangler configuration so deployment preserves the existing custom domain without requiring zone permissions.
 
 For an authorized local staging deployment from reviewed source:
 
 ```sh
-pnpm run deploy:worker --env staging
+pnpm exec wrangler deploy --config wrangler.jsonc --env staging
 pnpm exec wrangler deployments list --config wrangler.jsonc --env staging
 ```
 
@@ -50,7 +50,7 @@ Administer managed Custom Domains through Cloudflare's native API using an appro
 After production approval, use the same pinned build tools and native Wrangler command:
 
 ```sh
-pnpm run deploy:worker --env production
+pnpm exec wrangler deploy --config wrangler.jsonc --env production
 ```
 
 A future automated deployment should use a conventional GitHub Actions deployment job with a protected production environment, scoped provider credentials and concurrency control. There is no custom manifest, recovery journal, activation variable or second package format to introduce.

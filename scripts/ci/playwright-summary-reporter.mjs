@@ -1,3 +1,5 @@
+import console from 'node:console';
+import process from 'node:process';
 import { escapeMarkdownCell, formatDuration, outcomeLabel, appendSummary } from './report.mjs';
 
 const OUTCOME_COUNTERS = { expected: 'passed', flaky: 'flaky', unexpected: 'failed' };
