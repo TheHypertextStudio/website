@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
 import { appendFile, readdir, stat } from 'node:fs/promises';
+import console from 'node:console';
+import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 

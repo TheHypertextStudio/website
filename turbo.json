@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "typecheck": {
+      "outputs": []
+    },
+    "test": {
+      "cache": false
+    },
+    "build": {
+      "outputs": ["dist/**"]
+    }
+  }
+}

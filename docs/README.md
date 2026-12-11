@@ -23,7 +23,6 @@ Everything you need to build, run, and write for `hypertext.studio`.
 
 ## Conventions
 
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/), enforced by `.githooks/commit-msg`.
-- Pre-commit runs `prettier --write` + `eslint --fix` on staged files via `lint-staged`.
-- Pre-push runs `make typecheck && make build`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+- `./run check` runs the shared Studio lint, format, type, test and build checks, the same ones CI runs.
 - The build spec lives outside the repo and is referenced from `architecture.md`.

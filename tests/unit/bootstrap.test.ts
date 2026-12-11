@@ -7,7 +7,7 @@ import { join } from 'node:path';
 describe('common setup entrypoint', () => {
   test('declares only the native dependency builds already owned by bootstrap', () => {
     const policy = readFileSync('pnpm-workspace.yaml', 'utf8');
-    const allowed = [...policy.matchAll(/^  ([a-z][a-z-]*): true$/gm)].map((match) => match[1]);
+    const allowed = [...policy.matchAll(/^ {2}([a-z][a-z-]*): true$/gm)].map((match) => match[1]);
     expect(allowed.sort()).toEqual(['esbuild', 'sharp', 'workerd']);
     expect(policy).toMatch(/^allowBuilds:\n/);
     expect(policy).not.toContain('dangerouslyAllowAllBuilds');

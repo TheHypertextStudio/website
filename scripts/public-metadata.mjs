@@ -1,6 +1,6 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { loadEnvFile } from 'node:process';
+import process, { loadEnvFile } from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 const DID_PATTERN = /^did:(?:plc:[a-z0-9]+|web:[A-Za-z0-9._:%-]+)$/;

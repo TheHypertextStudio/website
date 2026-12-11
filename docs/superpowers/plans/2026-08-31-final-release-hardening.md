@@ -60,12 +60,12 @@ Expected: the new helper test fails because the helper does not exist.
 - [ ] **Step 3: Implement the fail-closed helper and schema**
 
 ```ts
-export function isPublishedStudy(entry: CollectionEntry<"studies">): boolean {
+export function isPublishedStudy(entry: CollectionEntry<'studies'>): boolean {
   return entry.data.draft === false;
 }
 
-export async function getPublishedStudies(): Promise<CollectionEntry<"studies">[]> {
-  return getCollection("studies", isPublishedStudy);
+export async function getPublishedStudies(): Promise<CollectionEntry<'studies'>[]> {
+  return getCollection('studies', isPublishedStudy);
 }
 ```
 
@@ -113,11 +113,11 @@ Inspect: `rg -n "Termsly|three-products-one-privacy-stance|locked-delay" dist/ll
 - [ ] **Step 1: Write failing identity-generation tests**
 
 ```ts
-await writeOptionalPublicMetadata({ publicDir, blueskyDid: "" });
-expect(existsSync(join(publicDir, ".well-known/atproto-did"))).toBe(false);
+await writeOptionalPublicMetadata({ publicDir, blueskyDid: '' });
+expect(existsSync(join(publicDir, '.well-known/atproto-did'))).toBe(false);
 
-await writeOptionalPublicMetadata({ publicDir, blueskyDid: "did:plc:abc123" });
-expect(readFileSync(join(publicDir, ".well-known/atproto-did"), "utf8")).toBe("did:plc:abc123\n");
+await writeOptionalPublicMetadata({ publicDir, blueskyDid: 'did:plc:abc123' });
+expect(readFileSync(join(publicDir, '.well-known/atproto-did'), 'utf8')).toBe('did:plc:abc123\n');
 ```
 
 Assert malformed DIDs fail and blank identity values emit no optional public identity.
@@ -174,8 +174,8 @@ file public/favicon.ico
 Cover missing and oversized content length, chunked bodies exceeding 64 KiB, malformed JSON, unsupported content type, invalid slug, HTML/JSX input, malformed `me`, noncanonical `me`, IndieAuth timeout, and GitHub timeout.
 
 ```ts
-expect(escapeMarkdownInput("<script>alert(1)</script>")).toBe("&lt;script>alert(1)&lt;/script>");
-expect(normalizeCanonicalIdentity("https://hypertext.studio/")).toBe("https://hypertext.studio/");
+expect(escapeMarkdownInput('<script>alert(1)</script>')).toBe('&lt;script>alert(1)&lt;/script>');
+expect(normalizeCanonicalIdentity('https://hypertext.studio/')).toBe('https://hypertext.studio/');
 ```
 
 - [ ] **Step 2: Run focused Worker tests**
@@ -317,11 +317,11 @@ Dry-run: `for worker in www poem webmention micropub oembed; do pnpm exec wrangl
 Read workflow YAML as text and assert:
 
 ```ts
-expect(ci).toContain("permissions:\n  contents: read");
-expect(ci).toContain("environment: production");
-expect(ci).toContain("download-artifact");
-expect(ci).toContain("bash scripts/migrate-d1.sh remote hypertext-studio");
-expect(ci).toContain("bash scripts/smoke.sh");
+expect(ci).toContain('permissions:\n  contents: read');
+expect(ci).toContain('environment: production');
+expect(ci).toContain('download-artifact');
+expect(ci).toContain('bash scripts/migrate-d1.sh remote hypertext-studio');
+expect(ci).toContain('bash scripts/smoke.sh');
 expect(ci).not.toMatch(/uses: [^\n]+@(v|main|master)/);
 ```
 

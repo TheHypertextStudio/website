@@ -79,10 +79,7 @@ async function create(req: Request, env: MicropubBindings): Promise<Response> {
     return json({ error: 'invalid_request' }, 400);
   }
 
-  let h = '',
-    content = '',
-    categories: string[] = [],
-    slug = '';
+  let h: string, content: string, categories: string[], slug: string;
   if (isJson) {
     let body: { type?: string[]; properties?: Record<string, string[]> };
     try {

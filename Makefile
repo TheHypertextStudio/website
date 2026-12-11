@@ -74,21 +74,10 @@ nuke: clean ## clean + remove node_modules
 # Quality gates
 # ----------------------------------------------------------------------------
 
-.PHONY: lint lint-fix format format-check typecheck typecheck-workers test test-workers test-artifact test-e2e test-a11y quality ci
+.PHONY: lint typecheck typecheck-workers test test-workers test-artifact test-e2e test-a11y quality ci
 
-lint: ## prettier --check + eslint
-	@$(PNPM) run format:check
-	@$(PNPM) run lint
-
-lint-fix: ## auto-fix prettier + eslint
-	@$(PNPM) run format
-	@$(PNPM) run lint:fix
-
-format: ## prettier --write
-	@$(PNPM) run format
-
-format-check: ## prettier --check
-	@$(PNPM) run format:check
+lint: ## the shared Studio checks: ESLint, Prettier, types, tests and build
+	@./run check
 
 typecheck: ## astro check + tsc --noEmit
 	@$(PNPM) run typecheck
@@ -96,7 +85,7 @@ typecheck: ## astro check + tsc --noEmit
 typecheck-workers: ## generate binding types + typecheck all Workers
 	@$(PNPM) run typecheck:workers
 
-test: ## vitest unit tests
+test: ## vitest unit tests, then the Worker tests
 	@$(PNPM) run test
 
 test-workers: ## Vitest inside workerd for all five Workers
@@ -123,11 +112,10 @@ test-install: ## install Playwright browsers (run once after bootstrap)
 screenshots: ## capture every page state into .hypertext/screenshots/
 	@node scripts/screenshots.mjs
 
-quality: ## local quality gate
-	@$(PNPM) run check
+quality: ## the same checks the shared Studio pipeline runs
+	@./run check
 
-ci: quality ## portable repository CI contract
-	@$(PNPM) run build
+ci: quality ## alias for quality
 	@$(PNPM) run test:artifact
 
 # ----------------------------------------------------------------------------
