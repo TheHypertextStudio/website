@@ -2,6 +2,15 @@ schema: 1
 product: website
 repository: TheHypertextStudio/website
 owner_repository: TheHypertextStudio/website
+commit_scopes:
+  site: The Hypertext Studio website, its pages, posts, feeds and redirects
+  docs: The guides for people who work on the website
+  dx:
+    description: The tools and setup people use to work on the website
+    technical: true
+  ci:
+    description: The pipeline that checks, builds and deploys every change
+    technical: true
 components:
   - id: site
     kind: static-site
