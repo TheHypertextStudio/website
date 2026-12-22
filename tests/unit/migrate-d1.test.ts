@@ -11,6 +11,16 @@ interface MigrationResult {
   readonly calls: string[];
 }
 
+/** The rows of `PRAGMA table_info`, in the shape `cf d1 raw` prints them. */
+function tableInfo(...names: string[]): string {
+  return JSON.stringify([
+    {
+      success: true,
+      results: { columns: ['cid', 'name'], rows: names.map((name, cid) => [cid, name]) },
+    },
+  ]);
+}
+
 function runMigration(schema: string, schemaExitCode = 0): MigrationResult {
   const root = mkdtempSync(join(tmpdir(), 'studio-d1-migration-'));
   try {
@@ -18,6 +28,7 @@ function runMigration(schema: string, schemaExitCode = 0): MigrationResult {
     const fakeBin = join(root, 'fake-bin');
     const callLog = join(root, 'calls.log');
     mkdirSync(scripts);
+    mkdirSync(join(root, 'workers/webmention'), { recursive: true });
     mkdirSync(fakeBin);
     writeFileSync(join(scripts, 'migrate-d1.sh'), readFileSync('scripts/migrate-d1.sh', 'utf8'));
     writeFileSync(
@@ -35,7 +46,7 @@ function runMigration(schema: string, schemaExitCode = 0): MigrationResult {
     );
     chmodSync(join(fakeBin, 'pnpm'), 0o755);
 
-    const result = spawnSync('bash', ['scripts/migrate-d1.sh', 'local', 'test-webmentions'], {
+    const result = spawnSync('bash', ['scripts/migrate-d1.sh', 'local'], {
       cwd: root,
       encoding: 'utf8',
       env: {
@@ -62,9 +73,10 @@ const invalidResponses = [
   ['malformed JSON', 'not-json', 0],
   ['empty output', '', 0],
   ['empty JSON array', '[]', 0],
-  ['failed provider result', '[{"success":false,"results":[]}]', 0],
-  ['missing provider success', '[{"results":[{"name":"id"}]}]', 0],
-  ['provider command failure', '[{"success":true,"results":[{"name":"id"}]}]', 9],
+  ['failed provider result', '[{"success":false,"results":{"columns":[],"rows":[]}}]', 0],
+  ['missing provider success', '[{"results":{"columns":["name"],"rows":[["id"]]}}]', 0],
+  ['a result without a name column', '[{"success":true,"results":{"columns":[],"rows":[[1]]}}]', 0],
+  ['provider command failure', tableInfo('id'), 9],
 ] as const;
 
 describe('D1 migration preflight', () => {
@@ -78,10 +90,7 @@ describe('D1 migration preflight', () => {
   });
 
   test('adds mention_type to a valid legacy schema before applying migrations', () => {
-    const schema = JSON.stringify([
-      { success: true, results: [{ name: 'id' }, { name: 'source_url' }] },
-    ]);
-    const result = runMigration(schema);
+    const result = runMigration(tableInfo('id', 'source_url'));
 
     expect(result.status).toBe(0);
     expect(result.calls).toHaveLength(3);
@@ -89,30 +98,26 @@ describe('D1 migration preflight', () => {
     expect(result.calls[1]).toContain(
       "ALTER TABLE webmentions ADD COLUMN mention_type TEXT NOT NULL DEFAULT 'mention'",
     );
-    expect(result.calls[2]).toContain('migrations apply test-webmentions');
+    expect(result.calls[2]).toContain('migrations apply 00000000-0000-4000-8000-000000000001');
   });
 
   test('current schema skips ALTER and applies migrations', () => {
-    const schema = JSON.stringify([
-      { success: true, results: [{ name: 'id' }, { name: 'mention_type' }] },
-    ]);
-    const result = runMigration(schema);
+    const result = runMigration(tableInfo('id', 'mention_type'));
 
     expect(result.status).toBe(0);
     expect(result.calls).toHaveLength(2);
     expect(result.calls[0]).toContain('PRAGMA table_info(webmentions)');
     expect(result.calls.some((call) => call.includes('ALTER TABLE'))).toBe(false);
-    expect(result.calls[1]).toContain('migrations apply test-webmentions');
+    expect(result.calls[1]).toContain('migrations apply 00000000-0000-4000-8000-000000000001');
   });
 
   test('fresh database with no table skips ALTER and applies migrations', () => {
-    const schema = JSON.stringify([{ success: true, results: [] }]);
-    const result = runMigration(schema);
+    const result = runMigration(tableInfo());
 
     expect(result.status).toBe(0);
     expect(result.calls).toHaveLength(2);
     expect(result.calls[0]).toContain('PRAGMA table_info(webmentions)');
     expect(result.calls.some((call) => call.includes('ALTER TABLE'))).toBe(false);
-    expect(result.calls[1]).toContain('migrations apply test-webmentions');
+    expect(result.calls[1]).toContain('migrations apply 00000000-0000-4000-8000-000000000001');
   });
 });

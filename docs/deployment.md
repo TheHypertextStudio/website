@@ -2,9 +2,9 @@
 
 ## Current status
 
-The company frontend runs on Workers Static Assets at `hypertext.studio`, served by `hypertext-studio-site` through a managed Custom Domain. The shared Studio pipeline in `TheHypertextStudio/release-engineering` owns deployment. `studio.yaml` declares the site as a `static-site` component with `distribution: workers`, `wrangler.jsonc` as its Wrangler config, and the `staging` and `production` Wrangler environments. A push to `main` builds a candidate and delivers it to staging, and a promotion of a reviewed candidate publishes it to production. Pages is not a publication or recovery dependency.
+The company frontend runs on Workers Static Assets at `hypertext.studio`, served by `hypertext-studio-site` through a managed Custom Domain. The shared Studio pipeline in `TheHypertextStudio/release-engineering` owns deployment. `studio.yaml` declares the site as a `static-site` component with `distribution: workers`, `hosting/cloudflare.config.ts` as its configuration, built once in `staging` mode and once in `production` mode. A push to `main` builds a candidate and delivers it to staging, and a promotion of a reviewed candidate publishes it to production. Pages is not a publication or recovery dependency.
 
-The earlier custom candidate, promotion and `staging-recovery` workflows have been removed. Use the pinned Wrangler CLI and Cloudflare's native version/deployment history.
+The earlier custom candidate, promotion and `staging-recovery` workflows have been removed. Use the pinned `cf` CLI and Cloudflare's native version/deployment history.
 
 ## Browser session boundaries
 
@@ -22,19 +22,20 @@ pnpm build
 pnpm preview:worker
 ```
 
-Astro produces `dist/`. `wrangler.jsonc` serves that output directly. CI retains this same directory as a standard Actions artifact and runs the existing artifact browser checks against it. `_headers` and `_redirects` are maintained in `public/` and copied by Astro.
+Astro produces `dist/`. `hosting/cloudflare.config.ts` serves that output directly. CI retains this same directory as a standard Actions artifact and runs the existing artifact browser checks against it. `_headers` and `_redirects` are maintained in `public/` and copied by Astro.
 
 ## Staging
 
-The shared pipeline deploys each candidate built from `main` to `hypertext-studio-site-staging`. Pull requests and failed checks do not deploy. The pipeline does not yet deploy an assets-only Worker such as this one, so staging and production stay on the manual commands below until it does.
+The shared pipeline deploys each candidate built from `main` to `hypertext-studio-site-staging`. Pull requests and failed checks do not deploy.
 
-`staging.hypertext.studio` uses Cloudflare Access with the existing Google Workspace identity provider and the reusable `Hypertext Studio website previews` policy, allowing authenticated `@hypertext.studio` staff. Workers.dev and version preview URLs remain disabled. Staging routes are intentionally omitted from Wrangler configuration so deployment preserves the existing custom domain without requiring zone permissions.
+`staging.hypertext.studio` uses Cloudflare Access with the existing Google Workspace identity provider and the reusable `Hypertext Studio website previews` policy, allowing authenticated `@hypertext.studio` staff. Workers.dev and version preview URLs remain disabled. Staging routes are intentionally omitted from `hosting/cloudflare.config.ts` so deployment preserves the existing custom domain without requiring zone permissions.
 
 For an authorized local staging deployment from reviewed source:
 
 ```sh
-pnpm exec wrangler deploy --config wrangler.jsonc --env staging
-pnpm exec wrangler deployments list --config wrangler.jsonc --env staging
+pnpm build
+pnpm --dir hosting exec cf deploy --mode staging
+pnpm exec cf workers deployments list --worker hypertext-studio-site-staging
 ```
 
 Run deployment from reviewed source after ordinary CI succeeds. Confirm the selected Cloudflare account is Hypertext Studio. Preserve the existing staging route and Access protection. Record the native deployment/version IDs in the release notes, then review actual pages, redirects, assets and headers at the staging hostname.
@@ -47,10 +48,11 @@ Review accepted staging output, production DNS, TLS and route ownership before p
 
 Administer managed Custom Domains through Cloudflare's native API using an approved operator profile, separately from Worker build/deploy credentials and configuration. Read the existing account, zone, hostname and Worker/environment association before an approved change; read back that exact association and its managed DNS afterward. Do not add domain provisioning to restricted deployment configuration or replace service routes. A code upload does not establish domain ownership or TLS readiness.
 
-After production approval, use the same pinned build tools and native Wrangler command:
+After production approval, promote the reviewed candidate through the shared pipeline. The equivalent manual command from reviewed source is:
 
 ```sh
-pnpm exec wrangler deploy --config wrangler.jsonc --env production
+pnpm build
+pnpm --dir hosting exec cf deploy --mode production
 ```
 
 A future automated deployment should use a conventional GitHub Actions deployment job with a protected production environment, scoped provider credentials and concurrency control. There is no custom manifest, recovery journal, activation variable or second package format to introduce.
@@ -68,11 +70,12 @@ For supporting Workers with executing scripts, correlate requests with native ru
 Inspect the version history and choose the previously accepted version:
 
 ```sh
-pnpm exec wrangler deployments list --config wrangler.jsonc --env production
-pnpm exec wrangler versions list --config wrangler.jsonc --env production
-pnpm exec wrangler rollback <previous-version-id> --config wrangler.jsonc --env production
+pnpm exec cf workers deployments list --worker hypertext-studio-site
+pnpm exec cf workers versions list --worker hypertext-studio-site
+pnpm exec cf workers deployments create --worker hypertext-studio-site --strategy percentage \
+  --versions '[{"version_id":"<previous-version-id>","percentage":100}]'
 ```
 
-For staging, select `--env staging`. Cloudflare documents [native rollback](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/). Worker version rollback does not restore managed Custom Domains, DNS, route ownership, databases or external services. Reverse only an explicitly approved routing change to its recorded baseline, preserving every supporting service owner.
+For staging, name `hypertext-studio-site-staging`. Cloudflare documents [native rollback](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/). Worker version rollback does not restore managed Custom Domains, DNS, route ownership, databases or external services. Reverse only an explicitly approved routing change to its recorded baseline, preserving every supporting service owner.
 
 Retain source and build configuration for redeployment, and use native Worker version rollback to restore an accepted previous version. Verify domain association, selected-version resources and public delivery again after recovery. Removing the frontend route or restoring a Pages CNAME is not a recovery path. No fixed observation or recovery delay is required.

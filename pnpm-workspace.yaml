@@ -13,3 +13,8 @@ minimumReleaseAgeExclude:
 # Remove this once microformats-parser and the hast-util packages accept parse5 8.1.1 themselves.
 overrides:
   parse5: ^8.1.1
+
+# cf builds and deploys a Worker with the tools installed in that Worker's own package.
+packages:
+  - hosting
+  - workers/*

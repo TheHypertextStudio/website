@@ -31,9 +31,7 @@ rm -rf "$RUNTIME_PID_DIR"
 mkdir -p "$RUNTIME_PID_DIR"
 
 log::step "applying local D1 migrations"
-CI=1 bash "$REPO_ROOT/scripts/migrate-d1.sh" local DB \
-  --env-file /dev/null \
-  --persist-to ".wrangler/state/webmention"
+CI=1 bash "$REPO_ROOT/scripts/migrate-d1.sh" local
 
 # Spawn each service in the background; capture roots so cleanup can terminate
 # the complete Portless → package manager → runtime process tree.
@@ -68,20 +66,15 @@ trap cleanup EXIT INT TERM
 start() {
   local name="$1"
   local inspector_port="$2"
-  local config="workers/$name/wrangler.toml"
   local pid_file="$RUNTIME_PID_DIR/$name.pid"
-  local env_file="/dev/null"
-  if [[ -f ".dev.vars.$name" ]]; then
-    env_file=".dev.vars.$name"
-  fi
   log::step "starting $name → https://$name.localhost"
   (
-    # Portless chooses an available upstream PORT. Wrangler does not consume
-    # that environment variable itself, so the child shell forwards it as an
-    # explicit CLI flag after Portless has populated it.
+    # Portless chooses an available upstream PORT, which cf takes as a flag, so
+    # the child shell forwards it. cf reads the Worker's configuration, its
+    # optional .dev.vars and its local state from the Worker's own directory.
     pnpm exec portless "$name" bash -c \
-      'printf "%s\n" "$$" > "$6"; exec pnpm exec wrangler dev --config "$1" --env staging --env-file "$2" --port "$PORT" --inspector-port "$3" --persist-to "$4"' \
-      _ "$config" "$env_file" "$inspector_port" ".wrangler/state/$name" "$name" "$pid_file"
+      'printf "%s\n" "$$" > "$1"; cd "$2" && exec pnpm exec cf dev --mode staging --port "$PORT" --inspector-port "$3"' \
+      _ "$pid_file" "$REPO_ROOT/workers/$name" "$inspector_port"
   ) &
   pids+=("$!")
 }
