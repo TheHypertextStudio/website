@@ -11,7 +11,11 @@ minimumReleaseAgeExclude:
 
 # parse5 7 can be made to hang by crafted input (GHSA-wp8c-jm64-5g84) and has no fixed 7.x release.
 # Remove this once microformats-parser and the hast-util packages accept parse5 8.1.1 themselves.
+#
+# domutils before 4.1.0 can be made to use the CPU for a long time by a large or deeply nested document
+# (GHSA-42h4-gpjh-8xhf), and 3.x has no fix. Remove this once the css-select that svgo uses accepts 4.1.0 itself.
 overrides:
+  domutils: ^4.1.0
   parse5: ^8.1.1
 
 # cf builds and deploys a Worker with the tools installed in that Worker's own package.
