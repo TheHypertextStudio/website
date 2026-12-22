@@ -1,6 +1,6 @@
 # Configuration
 
-The shared Studio standard pins Node and pnpm, and `./run setup` installs them. `package.json` pins Wrangler 4.127.1, and `pnpm-lock.yaml` pins dependencies. The existing shared worktree bootstrap prepares local dependencies; package scripts invoke the actual framework and provider tools.
+The shared Studio standard pins Node and pnpm, and `./run setup` installs them. `package.json` and each Worker's own `package.json` pin `cf` and Wrangler to the Studio's versions, and `pnpm-lock.yaml` pins dependencies. `cf` is the command to use; it runs the installed Wrangler to bundle a Worker, because these Workers do not build with Vite. The existing shared worktree bootstrap prepares local dependencies; package scripts invoke the actual framework and provider tools.
 
 The shared frontend configuration package is the private GitHub Package `@thehypertextstudio/web-config`, pinned to `0.0.3` in `package.json` and resolved through `pnpm-lock.yaml`. Refresh it through the ordinary package workflow with approved registry access. Keep registry dependencies reproducible across local setup and CI; do not commit local package overrides or use a local tarball checksum as registry integrity.
 
@@ -18,25 +18,25 @@ Cloudflare's current [GitHub Actions deployment guide](https://developers.cloudf
 
 ## Website hosting
 
-`wrangler.jsonc` points Workers Static Assets at Astro's `dist/` directory. It declares the Studio account and distinct `staging` and `production` Worker names. No custom release metadata endpoint or deployment runner is required.
+`hosting/cloudflare.config.ts` declares the Studio account and distinct staging and production Worker names, and `hosting/wrangler.config.ts` points Workers Static Assets at Astro's `dist/` directory. They live in `hosting/` so that `cf` reads the finished site instead of detecting Astro and running its own build. No custom release metadata endpoint or deployment runner is required.
 
-The staging host is `staging.hypertext.studio`; the production host is `hypertext.studio`. Managed Custom Domains are administered separately from code uploads through Cloudflare's native API, using approved operator access. Keep domain declarations out of restricted deployment configuration. Staging routing is omitted from the config; production retains its explicit apex route and the separately managed Custom Domain. `workers_dev` and `preview_urls` are disabled. Preserve every more-specific supporting service route.
+The staging host is `staging.hypertext.studio`; the production host is `hypertext.studio`. Managed Custom Domains are administered separately from code uploads through Cloudflare's native API, using approved operator access. Keep domain declarations out of restricted deployment configuration. Staging routing is omitted from the config; production retains its explicit apex route and the separately managed Custom Domain. `workersDev` and `previewUrls` are disabled. Preserve every more-specific supporting service route.
 
 Use separately scoped deployment credentials for staging and production. Site runtime has no secrets or database bindings. Package installation uses the repository's short-lived GitHub token; Cloudflare deployment authentication remains separate.
 
 ## Supporting Workers
 
-Each service owns `workers/<service>/wrangler.toml`. The only named environments are `staging` and `production`; service names are component configuration, not Wrangler environment names.
+Each service owns `workers/<service>/cloudflare.config.ts`. `--mode production` selects the production Worker, and every other mode, including none, selects staging. Worker code takes its binding types from that file through `workers/shared/types.ts`, so no types are generated or committed.
 
-| Service      | Configuration                      | Production data or secret                         |
-| ------------ | ---------------------------------- | ------------------------------------------------- |
-| `www`        | `workers/www/wrangler.toml`        | None                                              |
-| `poem`       | `workers/poem/wrangler.toml`       | None                                              |
-| `webmention` | `workers/webmention/wrangler.toml` | Existing `hypertext-studio` D1 only               |
-| `micropub`   | `workers/micropub/wrangler.toml`   | `GITHUB_TOKEN` secret only on the Micropub Worker |
-| `oembed`     | `workers/oembed/wrangler.toml`     | None                                              |
+| Service      | Configuration                             | Production data or secret                         |
+| ------------ | ----------------------------------------- | ------------------------------------------------- |
+| `www`        | `workers/www/cloudflare.config.ts`        | None                                              |
+| `poem`       | `workers/poem/cloudflare.config.ts`       | None                                              |
+| `webmention` | `workers/webmention/cloudflare.config.ts` | Existing `hypertext-studio` D1 only               |
+| `micropub`   | `workers/micropub/cloudflare.config.ts`   | `GITHUB_TOKEN` secret only on the Micropub Worker |
+| `oembed`     | `workers/oembed/cloudflare.config.ts`     | None                                              |
 
-The staging Webmention binding uses a distinct placeholder identity for local configuration; remote staging deployment requires an explicitly provisioned database and a reviewed config update. Local migrations select the `DB` binding in the staging configuration. Never replace the production database ID or point preview workloads at the production database. Do not put Micropub's token in `.env`, site configuration, workflow artifacts, or local candidate files. Local Micropub development may use the ignored `.dev.vars.micropub` file. Its staging `GITHUB_REPO` is deliberately unset until an isolated repository and restricted token are provisioned. Production supporting Workers explicitly disable `workers.dev` and preview URLs, matching their existing provider visibility.
+The staging Webmention binding uses a distinct placeholder identity for local configuration; remote staging deployment requires an explicitly provisioned database and a reviewed config update. Local migrations apply to that placeholder database. Never replace the production database ID or point preview workloads at the production database. Do not put Micropub's token in `.env`, site configuration, workflow artifacts, or local candidate files. Local Micropub development may use the ignored `workers/micropub/.dev.vars` file. Its staging `GITHUB_REPO` is deliberately unset until an isolated repository and restricted token are provisioned. Production supporting Workers explicitly disable `workers.dev` and preview URLs, matching their existing provider visibility.
 
 ## Optional public identity
 

@@ -65,7 +65,7 @@ preview: build ## preview the production build locally
 	@$(PNPM) run preview
 
 clean: ## remove build artefacts
-	@rm -rf dist .astro .wrangler test-results playwright-report coverage
+	@rm -rf dist .astro {hosting,workers/*}/{.cloudflare,.wrangler} test-results playwright-report coverage
 
 nuke: clean ## clean + remove node_modules
 	@rm -rf node_modules

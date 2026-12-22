@@ -20,7 +20,7 @@
     "**/node_modules": true,
     "**/dist": true,
     "**/.astro": true,
-    "**/.wrangler": true,
+    "**/.cloudflare": true,
     "pnpm-lock.yaml": true
   }
 }

@@ -28,7 +28,7 @@ The standard pins Node and pnpm. For an existing prepared checkout, use `pnpm in
 
 Astro runs at `https://hypertext.localhost`. `pnpm dev:astro` starts Astro directly on port 4321. `make dev-all` starts the site and its five supporting Workers on separate local origins using the existing development supervisor.
 
-The supervisor applies migrations only to local Webmention D1 state. Local Micropub credentials belong in the ignored `.dev.vars.micropub` file.
+The supervisor applies migrations only to local Webmention D1 state. Local Micropub credentials belong in the ignored `workers/micropub/.dev.vars` file.
 
 ## Checks and builds
 
@@ -37,8 +37,8 @@ The supervisor applies migrations only to local Webmention D1 state. Local Micro
 pnpm preview:worker
 ```
 
-`pnpm build` generates optional public identity metadata and images, then runs Astro. The output is `dist/`. Wrangler serves this directory directly using `wrangler.jsonc`; no second archive or generated deployment configuration is required.
+`pnpm build` generates optional public identity metadata and images, then runs Astro. The output is `dist/`. `hosting/cloudflare.config.ts` serves this directory directly, and `hosting/wrangler.config.ts` names it; no second archive is required.
 
 Existing browser checks remain available through `pnpm test:e2e:all` and `pnpm test:artifact`. The shared pipeline does not run them yet, so run them locally before a release.
 
-Do not edit generated `dist/`, `.astro/` or `.wrangler/` files. Public redirects and headers live in `public/_redirects` and `public/_headers`. Add permanent canonical redirects for new directory routes to `_redirects`.
+Do not edit generated `dist/`, `.astro/` or `.cloudflare/` files. Public redirects and headers live in `public/_redirects` and `public/_headers`. Add permanent canonical redirects for new directory routes to `_redirects`.

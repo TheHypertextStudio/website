@@ -20,14 +20,12 @@ describe('developer command contracts', () => {
     for (const worker of ['www', 'poem', 'webmention', 'micropub', 'oembed']) {
       expect(dev).toContain(`start ${worker}`);
     }
-    expect(dev).toContain('wrangler dev --config "$1" --env staging');
-    expect(dev).toContain('scripts/migrate-d1.sh" local DB');
-    expect(migrations).toContain('d1 migrations apply "$DATABASE_NAME"');
+    expect(dev).toContain('cd "$2" && exec pnpm exec cf dev --mode staging');
+    expect(dev).toContain('scripts/migrate-d1.sh" local');
+    expect(migrations).toContain('d1 migrations apply "$database"');
     expect(migrations).toContain('ALTER TABLE webmentions ADD COLUMN mention_type');
-    expect(dev).toContain('--persist-to ".wrangler/state/webmention"');
     expect(dev).toContain('portless run --force');
     expect(dev).toContain('ASTRO_DEV_BACKGROUND=0');
-    expect(dev).not.toContain('cd "$dir"');
   });
 
   test('Make exposes the existing checks without a broken release target', () => {

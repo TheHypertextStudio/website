@@ -15,7 +15,7 @@ Blank values publish nothing.
 
 ## Workers
 
-The static site and its protocol endpoints are separate Workers. `wrangler.jsonc` configures the Astro assets Worker; each supporting service has an independent `workers/<service>/wrangler.toml` with `staging` and `production` environments:
+The static site and its protocol endpoints are separate Workers. `hosting/cloudflare.config.ts` configures the Astro assets Worker; each supporting service has an independent `workers/<service>/cloudflare.config.ts`. Every configuration returns the production Worker for `--mode production` and the staging Worker for any other mode. Each directory is its own workspace package, because `cf` runs with the tools installed beside the configuration:
 
 | Worker       | Responsibility                                             |
 | ------------ | ---------------------------------------------------------- |
@@ -36,6 +36,6 @@ Micropub content is committed to `src/content/notes/*.md` through GitHub's Conte
 
 ## Build and release
 
-`scripts/build.sh` generates public metadata and images, then builds Astro into `dist/`. Wrangler deploys that output directly through Workers Static Assets using `wrangler.jsonc`. There is no custom site entrypoint, archive assembly or release identity endpoint.
+`scripts/build.sh` generates public metadata and images, then builds Astro into `dist/`. `cf` deploys that output directly through Workers Static Assets using `hosting/cloudflare.config.ts`. There is no custom site entrypoint, archive assembly or release identity endpoint.
 
-The staging deployment workflow deploys the successful main-branch CI artifact through Wrangler. Production uses a managed Custom Domain and retains the frontend apex route and supporting service routes. Pages is not a publication or recovery dependency. See [deployment and rollback](deployment.md) for native commands and acceptance requirements.
+The shared Studio pipeline builds a candidate from `main` with `cf build` and deploys those files to staging with `cf deploy --prebuilt`. Production uses a managed Custom Domain and retains the frontend apex route and supporting service routes. Pages is not a publication or recovery dependency. See [deployment and rollback](deployment.md) for native commands and acceptance requirements.

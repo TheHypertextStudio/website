@@ -22,7 +22,7 @@ The shared Studio standard in `TheHypertextStudio/release-engineering` pins Node
 | `pnpm dev`            | Start Astro through Portless                             |
 | `./run check`         | Run the shared lint, format, type, test and build checks |
 | `pnpm build`          | Generate public metadata and build Astro into `dist/`    |
-| `pnpm preview:worker` | Serve the built site locally through Wrangler            |
+| `pnpm preview:worker` | Serve the built site locally with `cf dev`               |
 | `make dev-all`        | Start the site and five supporting Workers locally       |
 | `make test-e2e-all`   | Run the existing cross-browser checks                    |
 
@@ -30,7 +30,7 @@ Read [local development](docs/DEVELOPMENT.md) for the site and support-service w
 
 ## Hosting and services
 
-Astro outputs static files. Cloudflare Workers Static Assets serves `dist/` using `wrangler.jsonc`. The static site needs no custom Worker entrypoint. The five supporting Workers remain independent services: `www`, `poem`, `webmention`, `micropub`, and `oembed`. Their Wrangler configs live beside their source code and distinguish `staging` from `production`.
+Astro outputs static files. Cloudflare Workers Static Assets serves `dist/` using `hosting/cloudflare.config.ts`. The static site needs no custom Worker entrypoint. The five supporting Workers remain independent services: `www`, `poem`, `webmention`, `micropub`, and `oembed`. Each has a `cloudflare.config.ts` beside its source code, which returns the staging or the production Worker for the mode it is built in. The `cf` CLI builds, runs and deploys all six.
 
 The existing Webmention D1 database remains bound only to the production Webmention Worker. Micropub's GitHub write token remains a secret on the production Micropub Worker; it is not included in the site Worker, site assets, or previews.
 

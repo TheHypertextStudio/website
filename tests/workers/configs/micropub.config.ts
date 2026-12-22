@@ -1,11 +1,7 @@
-import { cloudflareTest } from '@cloudflare/vitest-pool-workers';
+import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  plugins: [
-    cloudflareTest({
-      wrangler: { configPath: './workers/micropub/wrangler.toml', environment: 'staging' },
-    }),
-  ],
+  plugins: [cloudflareTest({ config: './workers/micropub/cloudflare.config.ts' })],
   test: { include: ['tests/workers/micropub.test.ts'] },
 });

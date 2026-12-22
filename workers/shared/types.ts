@@ -1,3 +1,12 @@
+import type { InferEnv, UnwrapConfig } from 'cf/config';
+import type micropub from '../micropub/cloudflare.config';
+import type oembed from '../oembed/cloudflare.config';
+import type webmention from '../webmention/cloudflare.config';
+
+/** The bindings a Worker receives, read from its own `cloudflare.config.ts`. */
+type Bindings<Config> =
+  UnwrapConfig<Config> extends { worker: infer Worker } ? InferEnv<UnwrapConfig<Worker>> : never;
+
 export interface WebmentionRow {
   id: number;
   source: string;
@@ -14,13 +23,13 @@ export interface WebmentionRow {
   verified_at: string | null;
 }
 
-export interface MicropubBindings extends MicropubEnv {
+export interface MicropubBindings extends Bindings<typeof micropub> {
   GITHUB_TOKEN: string;
 }
 
-export type OembedBindings = OembedEnv;
+export type OembedBindings = Bindings<typeof oembed>;
 
-export type WebmentionBindings = WebmentionEnv;
+export type WebmentionBindings = Bindings<typeof webmention>;
 
 // Re-export for convenience in worker entry files.
 export type Json = string | number | boolean | null | { [k: string]: Json } | Json[];

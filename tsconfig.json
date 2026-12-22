@@ -11,5 +11,5 @@
     "noImplicitOverride": true
   },
   "include": [".astro/types.d.ts", "src/**/*", "src/**/*.astro"],
-  "exclude": ["dist", "node_modules", ".wrangler", "workers"]
+  "exclude": ["dist", "node_modules", ".cloudflare", "hosting", "workers"]
 }

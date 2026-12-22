@@ -18,7 +18,7 @@ components:
     distribution: workers
     health_url: https://hypertext.studio/
     deploy:
-      config: wrangler.jsonc
+      config: hosting/cloudflare.config.ts
       environments:
         staging: staging
         production: production

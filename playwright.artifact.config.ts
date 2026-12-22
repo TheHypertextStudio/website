@@ -18,7 +18,7 @@ export default defineConfig({
     // Serve the Astro build through Workers Static Assets so metadata,
     // headers, redirects and the custom 404 use the planned deployment path.
     command:
-      'pnpm exec wrangler dev --config wrangler.jsonc --env staging --env-file /dev/null --port 4323 --ip 127.0.0.1 --inspector-port 9433',
+      'cd hosting && pnpm exec cf dev --mode staging --port 4323 --ip 127.0.0.1 --inspector-port 9433',
     url: baseURL,
     timeout: 120_000,
   },
