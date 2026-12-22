@@ -8,3 +8,8 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@thehypertextstudio/web-config@0.0.3'
   - '@thehypertextstudio/format-config@0.0.1'
+
+# parse5 7 can be made to hang by crafted input (GHSA-wp8c-jm64-5g84) and has no fixed 7.x release.
+# Remove this once microformats-parser and the hast-util packages accept parse5 8.1.1 themselves.
+overrides:
+  parse5: ^8.1.1
