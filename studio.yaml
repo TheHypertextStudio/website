@@ -17,8 +17,6 @@ components:
     path: .
     distribution: workers
     health_url: https://hypertext.studio/
-    build:
-      output: dist
     deploy:
       config: wrangler.jsonc
       environments:
