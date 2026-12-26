@@ -18,7 +18,7 @@ pnpm dev:astro                # http://localhost:4321
 
 ## Contributing
 
-If you find a mistake, you can still open a pull request without package access, and its checks will build the site for you. Start with the [contributing guide](https://github.com/TheHypertextStudio/.github/blob/main/CONTRIBUTING.md).
+If you find a mistake, you can still open a pull request without package access, and a maintainer will run the checks for you. Start with the [contributing guide](https://github.com/TheHypertextStudio/.github/blob/main/CONTRIBUTING.md).
 
 Report security problems [privately on GitHub](https://github.com/TheHypertextStudio/website/security/advisories/new).
 
