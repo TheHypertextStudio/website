@@ -1,57 +1,36 @@
 # Hypertext Studio website
 
-The company website for Hypertext Studio: Docket, LogDate, Curfew, company information, and the studio's publishing endpoints.
+The source of [hypertext.studio](https://hypertext.studio), built with [Astro](https://astro.build) and hosted on Cloudflare.
 
-## Start here
+It holds the Studio's pages and posts, and five small Cloudflare Workers that serve things like [webmentions](docs/indieweb.md) and link previews.
+
+## Run it locally
+
+Installing the dependencies needs access to private Hypertext Studio packages, so only Studio members can build the site today. With access:
 
 ```sh
-./bootstrap packages setup
-./bootstrap worktree prepare
-pnpm dev
+./bootstrap packages setup    # once per computer, after signing in to the GitHub CLI
+./run setup                   # install the tools and dependencies
+pnpm dev:astro                # http://localhost:4321
 ```
 
-Package authentication setup runs once per machine after GitHub CLI login with package-read access. Fresh worktrees reuse it without token exports.
+`./run check` runs the same checks as CI. [Development](docs/DEVELOPMENT.md) covers the Workers, previews and browser tests.
 
-The shared Studio standard in `TheHypertextStudio/release-engineering` pins Node, pnpm and the lint and format rules, and `./run setup` installs them. The shared frontend packages are pinned in `package.json` and `pnpm-lock.yaml`. See [configuration](docs/configuration.md) for registry authentication and optional values.
+## Contributing
 
-## Common commands
+If you find a mistake, you can still open a pull request without package access, and its checks will build the site for you. Start with the [contributing guide](https://github.com/TheHypertextStudio/.github/blob/main/CONTRIBUTING.md).
 
-| Command               | Purpose                                                  |
-| --------------------- | -------------------------------------------------------- |
-| `./run setup`         | Install the Studio toolchain and dependencies            |
-| `pnpm dev`            | Start Astro through Portless                             |
-| `./run check`         | Run the shared lint, format, type, test and build checks |
-| `pnpm build`          | Generate public metadata and build Astro into `dist/`    |
-| `pnpm preview:worker` | Serve the built site locally with `cf dev`               |
-| `make dev-all`        | Start the site and five supporting Workers locally       |
-| `make test-e2e-all`   | Run the existing cross-browser checks                    |
-
-Read [local development](docs/DEVELOPMENT.md) for the site and support-service workflows.
-
-## Hosting and services
-
-Astro outputs static files. Cloudflare Workers Static Assets serves `dist/` using `hosting/cloudflare.config.ts`. The static site needs no custom Worker entrypoint. The five supporting Workers remain independent services: `www`, `poem`, `webmention`, `micropub`, and `oembed`. Each has a `cloudflare.config.ts` beside its source code, which returns the staging or the production Worker for the mode it is built in. The `cf` CLI builds, runs and deploys all six.
-
-The existing Webmention D1 database remains bound only to the production Webmention Worker. Micropub's GitHub write token remains a secret on the production Micropub Worker; it is not included in the site Worker, site assets, or previews.
-
-## Release status
-
-Production runs on Workers Static Assets through the managed `hypertext.studio` Custom Domain. The shared Studio pipeline checks every pull request and push to `main`, and `studio.yaml` declares the site's Workers deployment. Pages is not a publication or recovery dependency. See [deployment and rollback](docs/deployment.md).
+Report security problems [privately on GitHub](https://github.com/TheHypertextStudio/website/security/advisories/new).
 
 ## Documentation
 
-- [Configuration](docs/configuration.md)
-- [Local development](docs/DEVELOPMENT.md)
 - [Architecture](docs/architecture.md)
+- [Configuration](docs/configuration.md)
+- [Writing content](docs/content.md)
+- [IndieWeb endpoints](docs/indieweb.md)
 - [Deployment and rollback](docs/deployment.md)
 - [Operations](docs/operations.md)
-- [Content](docs/content.md)
-- [IndieWeb endpoints](docs/indieweb.md)
 - [Site principles](docs/mission.md)
-
-## Worktree setup
-
-For a fresh checkout, run `./bootstrap worktree prepare`. The pinned Studio bootstrap engine reuses native dependency caches and keeps installed dependencies and mutable build outputs local to this checkout. This command does not build applications or start services. Use the package scripts above for development and builds.
 
 ## License
 
