@@ -1,10 +1,14 @@
 # Hypertext Studio website
 
-The source of [hypertext.studio](https://hypertext.studio), built with [Astro](https://astro.build) and hosted on Cloudflare.
+The source of [hypertext.studio](https://hypertext.studio), the Studio's website.
 
 It holds the Studio's pages and posts, and five small Cloudflare Workers that serve things like [webmentions](docs/indieweb.md) and link previews.
 
-## Run it locally
+## Status
+
+The website is live at [hypertext.studio](https://hypertext.studio).
+
+## Build
 
 Installing the dependencies needs access to private Hypertext Studio packages, so only Studio members can build the site today. With access:
 
@@ -16,14 +20,21 @@ pnpm dev:astro                # http://localhost:4321
 
 `./run check` runs the same checks as CI. [Development](docs/DEVELOPMENT.md) covers the Workers, previews and browser tests.
 
-## Contributing
+## Code
 
-If you find a mistake, you can still open a pull request without package access, and a maintainer will run the checks for you. Start with the [contributing guide](https://github.com/TheHypertextStudio/.github/blob/main/CONTRIBUTING.md).
+The site is built with [Astro](https://astro.build) and hosted on Cloudflare.
 
-Report security problems [privately on GitHub](https://github.com/TheHypertextStudio/website/security/advisories/new).
+| Folder    | Contents                    |
+| --------- | --------------------------- |
+| `src`     | Pages, posts and components |
+| `workers` | The Cloudflare Workers      |
+| `public`  | Files served as they are    |
+| `hosting` | Cloudflare settings         |
+| `tests`   | Tests                       |
 
 ## Documentation
 
+- [Development](docs/DEVELOPMENT.md)
 - [Architecture](docs/architecture.md)
 - [Configuration](docs/configuration.md)
 - [Writing content](docs/content.md)
@@ -31,6 +42,12 @@ Report security problems [privately on GitHub](https://github.com/TheHypertextSt
 - [Deployment and rollback](docs/deployment.md)
 - [Operations](docs/operations.md)
 - [Site principles](docs/mission.md)
+
+## Contributing
+
+If you find a mistake, you can open a pull request without package access, and a maintainer will run the checks for you. Start with the [contributing guide](https://github.com/TheHypertextStudio/.github/blob/main/CONTRIBUTING.md).
+
+Report security problems [privately on GitHub](https://github.com/TheHypertextStudio/website/security/advisories/new).
 
 ## License
 
