@@ -21,8 +21,8 @@
     "slug": "curfew",
     "name": "Curfew",
     "tagline": "A hard stop for your workday.",
-    "detail": "Pick a time. Curfew warns you, locks the screen, and can shut down your Mac.",
-    "platforms": "macOS 26+",
+    "detail": "Pick a time. Curfew warns you, locks your Mac, and pairs with Curfew for Android (beta) for wake alarms and app blocking.",
+    "platforms": "macOS 26+ · Android (beta)",
     "url": "https://thecurfew.app",
     "linkLabel": "Visit Curfew"
   }
