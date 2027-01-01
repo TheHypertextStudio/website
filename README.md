@@ -10,7 +10,7 @@ The website is live at [hypertext.studio](https://hypertext.studio).
 
 ## Build
 
-Installing the dependencies needs access to private Hypertext Studio packages, so only Studio members can build the site today. With access:
+Installing the dependencies needs access to private [Hypertext Studio](https://hypertext.studio) packages, so only Studio members can build the site today. With access:
 
 ```sh
 ./bootstrap packages setup    # once per computer, after signing in to the GitHub CLI
