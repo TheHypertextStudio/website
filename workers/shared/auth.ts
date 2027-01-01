@@ -10,13 +10,6 @@
 
 import { fetchWithTimeout, normalizeCanonicalIdentity } from './http';
 
-interface VerifyOptions {
-  bearer: string;
-  endpoint: string; // INDIEAUTH_ENDPOINT
-  expectedMe: string; // canonical SITE_URL
-  requiredScope?: string;
-}
-
 export async function verifyIndieAuth({
   bearer,
   endpoint,
@@ -54,4 +47,11 @@ export async function verifyIndieAuth({
     ? data.scope
     : (data.scope ?? '').split(/\s+/).filter(Boolean);
   return scopes.includes(requiredScope);
+}
+
+interface VerifyOptions {
+  bearer: string;
+  endpoint: string; // INDIEAUTH_ENDPOINT
+  expectedMe: string; // canonical SITE_URL
+  requiredScope?: string;
 }

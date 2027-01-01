@@ -4,20 +4,10 @@ import { escapeMarkdownCell, formatDuration, outcomeLabel, appendSummary } from 
 
 const OUTCOME_COUNTERS = { expected: 'passed', flaky: 'flaky', unexpected: 'failed' };
 
-function countFlaky(tests) {
-  return tests.filter((test) => test.outcome === 'flaky').length;
-}
-
 export function evaluatePlaywrightOutcome(tests, result, flakeBudget = 0) {
   if (result.status === 'interrupted') return 'cancelled';
   if (result.status !== 'passed') return 'failure';
   return countFlaky(tests) > flakeBudget ? 'failure' : 'success';
-}
-
-function readFlakeBudget(environment = process.env) {
-  const raw = environment.PLAYWRIGHT_FLAKE_BUDGET ?? '0';
-  if (!/^\d+$/.test(raw)) throw new Error('PLAYWRIGHT_FLAKE_BUDGET must be a nonnegative integer');
-  return Number(raw);
 }
 
 export function renderPlaywrightSummary(tests, result, flakeBudget = 0) {
@@ -87,4 +77,14 @@ export default class PlaywrightSummaryReporter {
   printsToStdio() {
     return false;
   }
+}
+
+function countFlaky(tests) {
+  return tests.filter((test) => test.outcome === 'flaky').length;
+}
+
+function readFlakeBudget(environment = process.env) {
+  const raw = environment.PLAYWRIGHT_FLAKE_BUDGET ?? '0';
+  if (!/^\d+$/.test(raw)) throw new Error('PLAYWRIGHT_FLAKE_BUDGET must be a nonnegative integer');
+  return Number(raw);
 }

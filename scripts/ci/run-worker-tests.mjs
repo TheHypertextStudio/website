@@ -33,12 +33,6 @@ const COUNT_FIELDS = {
 
 const SUMMED_KEYS = ['durationMs', ...Object.keys(COUNT_FIELDS)];
 
-function reportNumbers(report) {
-  return Object.fromEntries(
-    Object.entries(COUNT_FIELDS).map(([key, field]) => [key, report?.[field] ?? 0]),
-  );
-}
-
 export function aggregateVitestReports(runs) {
   const rows = runs.map((run) => {
     const counts = reportNumbers(run.report);
@@ -114,6 +108,12 @@ export async function runWorkerTests() {
   } finally {
     rmSync(reportDirectory, { force: true, recursive: true });
   }
+}
+
+function reportNumbers(report) {
+  return Object.fromEntries(
+    Object.entries(COUNT_FIELDS).map(([key, field]) => [key, report?.[field] ?? 0]),
+  );
 }
 
 if (isEntryPoint(import.meta.url)) {
