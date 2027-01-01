@@ -9,9 +9,9 @@
 
 import { mf2 } from 'microformats-parser';
 
-type MicroformatRoot = ReturnType<typeof mf2>['items'][number];
-
 export type MentionType = 'reply' | 'like' | 'repost' | 'bookmark' | 'mention';
+
+type MicroformatRoot = ReturnType<typeof mf2>['items'][number];
 
 export const MENTION_TYPES: ReadonlySet<MentionType> = new Set([
   'reply',

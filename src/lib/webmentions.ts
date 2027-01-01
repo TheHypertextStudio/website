@@ -80,37 +80,6 @@ export async function getWebmentions(targetUrl: string): Promise<WebmentionGroup
   }
 }
 
-function groupApiResponse(data: ApiResponse): WebmentionGroups {
-  const byType = data.mentions ?? {};
-  const replies = (byType.reply ?? []).map(toWebmention);
-  const mentions = (byType.mention ?? []).map(toWebmention);
-  return {
-    citations: [...replies, ...mentions].sort(byNewestFirst),
-    likes: (byType.like ?? []).map(toWebmention),
-    reposts: (byType.repost ?? []).map(toWebmention),
-    bookmarks: (byType.bookmark ?? []).map(toWebmention),
-  };
-}
-
-function toWebmention(row: RawRow): Webmention {
-  return {
-    source: row.source,
-    type: row.mention_type,
-    authorName: row.author_name,
-    authorUrl: row.author_url,
-    authorPhoto: row.author_photo,
-    content: row.content,
-    publishedAt: row.published_at,
-    receivedAt: row.received_at,
-  };
-}
-
-function byNewestFirst(a: Webmention, b: Webmention): number {
-  const ad = a.publishedAt ?? a.receivedAt;
-  const bd = b.publishedAt ?? b.receivedAt;
-  return bd.localeCompare(ad);
-}
-
 /**
  * Display helper: domain-only host for source URLs in the citation list.
  * "https://maggieappleton.com/notes/x" → "maggieappleton.com/notes/x".
@@ -178,6 +147,37 @@ export function excerptParagraphs(content: string | null, max = 1500): string[] 
     break;
   }
   return out.length > 0 ? out : null;
+}
+
+function groupApiResponse(data: ApiResponse): WebmentionGroups {
+  const byType = data.mentions ?? {};
+  const replies = (byType.reply ?? []).map(toWebmention);
+  const mentions = (byType.mention ?? []).map(toWebmention);
+  return {
+    citations: [...replies, ...mentions].sort(byNewestFirst),
+    likes: (byType.like ?? []).map(toWebmention),
+    reposts: (byType.repost ?? []).map(toWebmention),
+    bookmarks: (byType.bookmark ?? []).map(toWebmention),
+  };
+}
+
+function toWebmention(row: RawRow): Webmention {
+  return {
+    source: row.source,
+    type: row.mention_type,
+    authorName: row.author_name,
+    authorUrl: row.author_url,
+    authorPhoto: row.author_photo,
+    content: row.content,
+    publishedAt: row.published_at,
+    receivedAt: row.received_at,
+  };
+}
+
+function byNewestFirst(a: Webmention, b: Webmention): number {
+  const ad = a.publishedAt ?? a.receivedAt;
+  const bd = b.publishedAt ?? b.receivedAt;
+  return bd.localeCompare(ad);
 }
 
 function truncateAtSentence(s: string, max: number): string {

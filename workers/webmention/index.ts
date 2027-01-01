@@ -33,6 +33,45 @@ export default {
   },
 };
 
+export async function claimVerification(
+  env: WebmentionBindings,
+  source: string,
+  target: string,
+): Promise<boolean> {
+  const claimed = await env.DB.prepare(
+    `INSERT INTO webmentions (source, target, status)
+     VALUES (?1, ?2, 'pending')
+     ON CONFLICT (source, target) DO UPDATE SET
+       status = 'pending',
+       received_at = CURRENT_TIMESTAMP,
+       verified_at = NULL
+     WHERE webmentions.received_at < datetime('now', '-1 hour')
+     RETURNING id`,
+  )
+    .bind(source, target)
+    .first<{ id: number }>();
+  return Boolean(claimed);
+}
+
+export function normalizeTarget(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== 'https:' ||
+      url.origin !== SITE_ORIGIN ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash
+    ) {
+      return null;
+    }
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 async function receive(
   req: Request,
   env: WebmentionBindings,
@@ -79,26 +118,6 @@ async function receive(
     status: 202,
     headers: { 'Content-Type': 'application/json' },
   });
-}
-
-export async function claimVerification(
-  env: WebmentionBindings,
-  source: string,
-  target: string,
-): Promise<boolean> {
-  const claimed = await env.DB.prepare(
-    `INSERT INTO webmentions (source, target, status)
-     VALUES (?1, ?2, 'pending')
-     ON CONFLICT (source, target) DO UPDATE SET
-       status = 'pending',
-       received_at = CURRENT_TIMESTAMP,
-       verified_at = NULL
-     WHERE webmentions.received_at < datetime('now', '-1 hour')
-     RETURNING id`,
-  )
-    .bind(source, target)
-    .first<{ id: number }>();
-  return Boolean(claimed);
 }
 
 async function verify(source: string, target: string, env: WebmentionBindings): Promise<void> {
@@ -235,25 +254,6 @@ function isHttpUrl(s: string): boolean {
     return u.protocol === 'http:' || u.protocol === 'https:';
   } catch {
     return false;
-  }
-}
-
-export function normalizeTarget(value: string): string | null {
-  try {
-    const url = new URL(value);
-    if (
-      url.protocol !== 'https:' ||
-      url.origin !== SITE_ORIGIN ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    ) {
-      return null;
-    }
-    return url.toString();
-  } catch {
-    return null;
   }
 }
 

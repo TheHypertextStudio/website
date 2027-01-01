@@ -154,25 +154,6 @@ export function serializeRss(items: FeedItem[], meta: FeedMeta): string {
   ].join('\n');
 }
 
-function serializeRssItem(item: FeedItem): string {
-  const lines: string[] = [`    <item>`];
-  if (item.title !== null) {
-    lines.push(`      <title>${escapeXml(item.title)}</title>`);
-  }
-  lines.push(
-    `      <link>${escapeXml(item.url)}</link>`,
-    `      <guid isPermaLink="true">${escapeXml(item.url)}</guid>`,
-    `      <pubDate>${rfc822(item.publishedAt)}</pubDate>`,
-    `      <dc:creator>${escapeXml(item.author)}</dc:creator>`,
-    `      <description><![CDATA[${escapeCdata(item.summary)}]]></description>`,
-  );
-  for (const tag of item.tags) {
-    lines.push(`      <category>${escapeXml(tag)}</category>`);
-  }
-  lines.push(`    </item>`);
-  return lines.join('\n');
-}
-
 // ─────────────────────────────────────────────────── Atom 1.0 serializer
 
 export function serializeAtom(items: FeedItem[], meta: FeedMeta): string {
@@ -193,33 +174,6 @@ export function serializeAtom(items: FeedItem[], meta: FeedMeta): string {
     ...items.map(serializeAtomEntry),
     `</feed>`,
   ].join('\n');
-}
-
-function serializeAtomEntry(item: FeedItem): string {
-  // Atom requires a non-empty <title>. Notes get a derived label even though RSS omits it.
-  const title = item.title ?? noteTitle(item.publishedAt);
-  const updated = item.modifiedAt ?? item.publishedAt;
-  const lines: string[] = [
-    `  <entry>`,
-    `    <title>${escapeXml(title)}</title>`,
-    `    <id>${tagUri(`${item.kind}/${item.id}`)}</id>`,
-    `    <link rel="alternate" href="${escapeXml(item.url)}" type="text/html"/>`,
-    `    <published>${rfc3339(item.publishedAt)}</published>`,
-    `    <updated>${rfc3339(updated)}</updated>`,
-    `    <author><name>${escapeXml(item.author)}</name></author>`,
-  ];
-  if (item.inReplyTo) {
-    lines.push(`    <thr:in-reply-to ref="${escapeXml(item.inReplyTo)}"/>`);
-  }
-  for (const url of item.syndicatedTo) {
-    // Non-standard rel; recognised by POSSE-aware readers, ignored elsewhere.
-    lines.push(`    <link rel="syndication" href="${escapeXml(url)}"/>`);
-  }
-  for (const tag of item.tags) {
-    lines.push(`    <category term="${escapeXml(tag)}"/>`);
-  }
-  lines.push(`    <summary type="text">${escapeXml(item.summary)}</summary>`, `  </entry>`);
-  return lines.join('\n');
 }
 
 // ───────────────────────────────────────────── JSON Feed 1.1 serializer
@@ -251,6 +205,52 @@ export function serializeJsonFeed(items: FeedItem[], meta: FeedMeta): string {
     }),
   };
   return JSON.stringify(feed, null, 2);
+}
+
+function serializeRssItem(item: FeedItem): string {
+  const lines: string[] = [`    <item>`];
+  if (item.title !== null) {
+    lines.push(`      <title>${escapeXml(item.title)}</title>`);
+  }
+  lines.push(
+    `      <link>${escapeXml(item.url)}</link>`,
+    `      <guid isPermaLink="true">${escapeXml(item.url)}</guid>`,
+    `      <pubDate>${rfc822(item.publishedAt)}</pubDate>`,
+    `      <dc:creator>${escapeXml(item.author)}</dc:creator>`,
+    `      <description><![CDATA[${escapeCdata(item.summary)}]]></description>`,
+  );
+  for (const tag of item.tags) {
+    lines.push(`      <category>${escapeXml(tag)}</category>`);
+  }
+  lines.push(`    </item>`);
+  return lines.join('\n');
+}
+
+function serializeAtomEntry(item: FeedItem): string {
+  // Atom requires a non-empty <title>. Notes get a derived label even though RSS omits it.
+  const title = item.title ?? noteTitle(item.publishedAt);
+  const updated = item.modifiedAt ?? item.publishedAt;
+  const lines: string[] = [
+    `  <entry>`,
+    `    <title>${escapeXml(title)}</title>`,
+    `    <id>${tagUri(`${item.kind}/${item.id}`)}</id>`,
+    `    <link rel="alternate" href="${escapeXml(item.url)}" type="text/html"/>`,
+    `    <published>${rfc3339(item.publishedAt)}</published>`,
+    `    <updated>${rfc3339(updated)}</updated>`,
+    `    <author><name>${escapeXml(item.author)}</name></author>`,
+  ];
+  if (item.inReplyTo) {
+    lines.push(`    <thr:in-reply-to ref="${escapeXml(item.inReplyTo)}"/>`);
+  }
+  for (const url of item.syndicatedTo) {
+    // Non-standard rel; recognised by POSSE-aware readers, ignored elsewhere.
+    lines.push(`    <link rel="syndication" href="${escapeXml(url)}"/>`);
+  }
+  for (const tag of item.tags) {
+    lines.push(`    <category term="${escapeXml(tag)}"/>`);
+  }
+  lines.push(`    <summary type="text">${escapeXml(item.summary)}</summary>`, `  </entry>`);
+  return lines.join('\n');
 }
 
 /** Exported for tests and for any caller that wants to know the cap. */

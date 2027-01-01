@@ -82,16 +82,6 @@ export async function collectBuildStats(root, relative = '') {
   return stats;
 }
 
-function formatBytes(bytes) {
-  if (bytes < 1_024) return `${bytes} B`;
-  if (bytes < 1_048_576) return `${(bytes / 1_024).toFixed(1)} KiB`;
-  return `${(bytes / 1_048_576).toFixed(2)} MiB`;
-}
-
-function countLabel(count, singular, plural = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
 export async function renderBuildReport(options) {
   const stats =
     options.buildOutcome === 'success' ? await collectBuildStats(options.distDir) : undefined;
@@ -164,6 +154,16 @@ export function renderProductionReport(stages, smokeRows = []) {
   return `${lines.join('\n')}\n`;
 }
 
+function formatBytes(bytes) {
+  if (bytes < 1_024) return `${bytes} B`;
+  if (bytes < 1_048_576) return `${(bytes / 1_024).toFixed(1)} KiB`;
+  return `${(bytes / 1_048_576).toFixed(2)} MiB`;
+}
+
+function countLabel(count, singular, plural = `${singular}s`) {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 const PRODUCTION_DETAILS = {
   'pr-skip': 'Not requested for pull requests',
   'off-main-skip': 'Not requested outside main',
@@ -178,16 +178,6 @@ const PRODUCTION_NOTES = {
   'off-main-skip': 'Production was not requested because this run did not target main.',
   success: 'Production: https://hypertext.studio',
 };
-
-// Why the production job did or did not run, as one value: the table cell and
-// the prose note below it are both looked up from it so they cannot disagree.
-function productionState(data) {
-  if (data.production !== 'skipped') return data.production;
-  if (data.eventName === 'pull_request') return 'pr-skip';
-  const requested =
-    data.refName === 'main' && ['push', 'workflow_dispatch'].includes(data.eventName);
-  return requested ? 'gated-skip' : 'off-main-skip';
-}
 
 export function renderWorkflowReport(data) {
   const shortSha = data.sha ? data.sha.slice(0, 7) : 'unknown';
@@ -254,6 +244,16 @@ export async function appendSummary(markdown, environment = process.env) {
     return;
   }
   await appendFile(destination, markdown, 'utf8');
+}
+
+// Why the production job did or did not run, as one value: the table cell and
+// the prose note below it are both looked up from it so they cannot disagree.
+function productionState(data) {
+  if (data.production !== 'skipped') return data.production;
+  if (data.eventName === 'pull_request') return 'pr-skip';
+  const requested =
+    data.refName === 'main' && ['push', 'workflow_dispatch'].includes(data.eventName);
+  return requested ? 'gated-skip' : 'off-main-skip';
 }
 
 // Gates whose whole report is one outcome table: [heading, [row label, env var]].
